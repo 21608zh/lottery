@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 214" fill="none">
+<defs>
+ <path id="star" d="M0-14Q1-2 11 0Q1 1 0 14Q-1 2-11 0Q-1-1 0-14" fill="#ffbb16" stroke="#263b30" stroke-width="1.7"/>
+ <pattern id="mesh" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#eb8526"/></pattern>
+ <g id="shoe" stroke="#233830" stroke-width="2.6" stroke-linejoin="round">
+  <path d="M0 4V-10H18V6" fill="#fffdf2"/>
+  <path d="M1-5H17" stroke="#ff6849"/>
+  <path d="M-3 1Q5 6 17 0L25 6Q43-8 54 8Q60 17 55 22H-4Q-8 16-3 1" fill="#f76744"/>
+  <path d="M33 20Q33 6 44 2Q56 3 56 20M-5 17H57V23Q40 28-6 24Z" fill="#fff9e4"/>
+  <path d="M15 9L20 4M21 12L26 7" stroke-linecap="round" stroke="#fff9e4"/>
+ </g>
+</defs>
+<ellipse cx="265" cy="199" rx="106" ry="5" fill="#e7dcbd"/>
+<g stroke="#263b30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+ <g stroke="#f0b329" stroke-width="2">
+  <path d="M112 162Q11 163 98 128M382 123Q530 92 473 76" stroke-dasharray="6 7"/>
+  <path d="M168 185h-38m49 7h-23M389 60l14-14m-11 24 24-10M160 49l-16-11m8 20-15-2"/>
+ </g>
+ <use href="#star" x="74" y="83"/>
+ <use href="#star" transform="translate(156 142) scale(.68)"/>
+ <use href="#star" transform="translate(399 153) scale(1.15)"/>
+ <use href="#star" transform="translate(484 116) scale(.72)"/>
+ <use href="#star" transform="translate(319 22) scale(.68)"/>
+ <path d="M107 29v13m-6-6h12m314 146v14m-7-7h14" stroke="#399377" stroke-width="3.5"/>
+ <circle cx="49" cy="163" r="4" fill="#ffc842" stroke="none"/>
+ <circle cx="410" cy="21" r="4" fill="#ff754b" stroke="none"/>
+ <g transform="translate(113 120) rotate(-25)">
+  <circle r="24" fill="#ef5844"/><circle r="16" fill="#fff7e2" stroke="none"/>
+  <path d="M-18-10Q-16-15-11-17" stroke="#ffb6a1" stroke-width="3"/>
+  <path d="M-6-8H6Q-2 1-2 9" stroke-width="5"/>
+ </g>
+ <g transform="translate(451 71) rotate(22)">
+  <circle r="22" fill="#398add"/><circle r="14" fill="#fff7e2" stroke="none"/>
+  <path d="M-17-10Q-15-14-11-16" stroke="#a4daff" stroke-width="3"/>
+  <g stroke-width="3.6"><ellipse cy="-4" rx="4.4" ry="3.9"/><ellipse cy="4" rx="5.4" ry="4.2"/></g>
+ </g>
+ <path d="M242 126Q239 156 205 157M274 124Q281 165 318 174M219 96Q173 134 185 84M309 91Q335 117 359 81" stroke-width="11"/>
+ <use href="#shoe" transform="translate(211 149) rotate(128) scale(.84)"/>
+ <use href="#shoe" transform="translate(309 171) rotate(-18) scale(.94)"/>
+ <g transform="translate(258 81) rotate(-12)">
+  <polygon points="0,-68 12,-51 30,-61 32,-41 53,-42 47,-23 66,-15 52,0 66,15 47,23 53,42 32,41 30,61 12,51 0,68 -12,51 -30,61 -32,41 -53,42 -47,23 -66,15 -52,0 -66,-15 -47,-23 -53,-42 -32,-41 -30,-61 -12,-51" fill="#ffb32e" stroke-width="3.5"/>
+  <circle r="50" fill="#ffdb48"/>
+  <path d="M-41 20Q-2 67 44 14Q7 83-41 20" fill="url(#mesh)" stroke="none"/>
+  <path d="M-34-26Q-25-39-10-40" stroke="#fff595" stroke-width="5"/>
+  <g fill="#22372f" stroke="none">
+   <ellipse cx="-10" cy="-6" rx="4.7" ry="11"/><ellipse cx="15" cy="-6" rx="4.7" ry="11"/>
+   <g fill="#ff8450"><ellipse cx="-26" cy="8" rx="8" ry="5"/><ellipse cx="30" cy="8" rx="8" ry="5"/></g>
+  </g>
+  <path d="M-15 11Q4 18 22 9Q13 42-6 27Z" fill="#24372d"/>
+  <path d="M-8 24Q0 15 12 24Q2 36-8 24Z" fill="#ff765b" stroke-width="1.6"/>
+  <path d="M-19 14l6-6m33-2 6 6"/>
+ </g>
+ <g transform="translate(179 78) rotate(-22)">
+  <path d="M-3 12Q-11 9-11-6Q-19-16-13-18Q-11-22-6-19Q-2-25 3-20Q10-23 13-15Q17-1 10 10Z" fill="#fffdf5"/>
+  <rect x="-8" y="8" width="23" height="8" rx="4" fill="#fffdf5"/>
+  <path d="M-11 0L-24-40H17L12 0Z" fill="#67c89c"/>
+  <path d="M-17-33H11M-11-8H6" stroke-dasharray="3 4" stroke-width="1.5"/>
+  <path d="M-3-29l2 6 6 1-5 4 1 6-5-3-6 3 1-6-5-4 7-1Z" fill="#fff3aa" stroke-width="1.4"/>
+  <path d="M7 6Q14-4 5-10Q-1-14 4-18Q13-21 17-8Q20 2 11 8" fill="#fffdf5"/>
+ </g>
+ <g transform="translate(361 72) rotate(20)" fill="#fffdf5">
+  <path d="M-10 11Q-22 5-19-9L-24-22Q-24-29-18-29Q-14-29-12-24L-5-14L-10-34Q-9-43-2-41Q2-40 3-34L7-16Q16-24 21-16L19-6Q25 9 8 16Z"/>
+  <path d="M-16-2Q-8-17 5-11Q10-5-3-4Q6-2 4 6M11-18Q6-9 14-7L19-11"/>
+  <rect x="-14" y="10" width="28" height="10" rx="5"/>
+ </g>
+</g></svg>
