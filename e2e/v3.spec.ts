@@ -1,0 +1,83 @@
+import {test,expect,type Page} from '@playwright/test'
+
+const button=(p:Page,name:string)=>p.getByRole('button',{name,exact:true})
+const ready=async(p:Page)=>expect(p.locator('.mapGrid button').first()).toBeVisible({timeout:20000})
+
+test.beforeEach(async({page})=>{
+  await page.goto('/')
+  await expect(page.locator('.ball')).toHaveCount(7)
+  await button(page,'数据分析').click()
+  await ready(page)
+})
+
+test('分析页切换、历史区间、图表和两种彩票',async({page})=>{
+  const errors:string[]=[]
+  page.on('pageerror',e=>errors.push(e.message))
+  await button(page,'近 30 期').click()
+  await expect(page.locator('.subbar')).toContainText('样本 30 期')
+  await button(page,'遗漏排行').click()
+  await expect(page.getByLabel('排名方式')).toHaveValue('gap')
+  await button(page,'号码走势').click()
+  await expect(page.locator('.vchart canvas')).toBeVisible()
+  await button(page,'形态分析').click()
+  await button(page,'012 路').click()
+  await expect(page.locator('.vchart canvas')).toBeVisible()
+  await button(page,'关联分析').click()
+  await expect(page.locator('.matrix canvas').first()).toBeVisible()
+  await button(page,'双色球').click()
+  await button(page,'蓝球').click()
+  await expect(page.locator('.mapGrid button')).toHaveCount(16)
+  await expect(page.getByText(/没有同区共现/)).toBeVisible()
+  await button(page,'历史开奖').click()
+  await button(page,'自定义').click()
+  await page.getByLabel('开始日期').fill('2023-01-01')
+  await page.getByLabel('结束日期').fill('2023-04-30')
+  await expect(page.locator('tbody tr').first()).toContainText('2023-04')
+  await button(page,'下一页').click()
+  await page.getByLabel('搜索历史开奖').fill('2023-01')
+  await expect(page.locator('tbody tr').first()).toContainText('2023-01')
+  await page.locator('summary').click()
+  const download=page.waitForEvent('download')
+  await page.getByText('导出全部 CSV').click()
+  expect((await download).suggestedFilename()).toBe('ssq.csv')
+  expect(errors).toEqual([])
+})
+
+test('分析锁号、综合权重、保存方案与恢复',async({page})=>{
+  await page.locator('.mapGrid button').nth(7).click()
+  await expect(page.locator('.spot strong')).toContainText('08')
+  await button(page,'锁定此号').click()
+  await button(page,'去选号').click()
+  await expect(button(page,'前区08')).toHaveClass(/yes/)
+  await button(page,'综合选号').click()
+  await expect(page.locator('[type=range]')).toHaveCount(5)
+  await page.getByLabel('奇数个数').fill('2')
+  await button(page,'前区01').click()
+  await button(page,'前区01').click()
+  await page.getByLabel('策略名称').fill('测试策略')
+  await button(page,'保存').click()
+  await button(page,'应用策略并选号').click()
+  await expect(page.locator('.locked')).toHaveText('08')
+  await expect(page.locator('.front .ball')).toHaveCount(5)
+  const vals=(await page.locator('.front .ball').allTextContents()).map(Number)
+  expect(vals).not.toContain(1)
+  expect(vals.filter(n=>n%2)).toHaveLength(2)
+  await page.reload()
+  await button(page,'数据选号').click()
+  await page.locator('.strategyRow button').first().click()
+  await expect(page.getByLabel('奇数个数')).toHaveValue('2')
+  await expect(button(page,'前区01')).toHaveClass(/no/)
+  await page.getByLabel('最大和值').fill('2')
+  await button(page,'应用策略并选号').click()
+  await expect(page.locator('.toast').last()).toContainText('和值')
+})
+
+test('分析图与实验室在手机和桌面不溢出',async({page})=>{
+  for(const tab of ['冷热分析','关联分析','策略实验室']){
+    await button(page,tab).click()
+    for(const width of [320,390,640,820,1080,1440]){
+      await page.setViewportSize({width,height:850})
+      expect(await page.evaluate(()=>document.body.scrollWidth)).toBeLessThanOrEqual(width)
+    }
+  }
+})

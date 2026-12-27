@@ -11,6 +11,8 @@ from typing import Literal
 from lunar_python import Solar
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 
+from .strategy import Strategy, Sampler
+
 
 def today() -> Date:
     return datetime.now(timezone(timedelta(hours=8))).date()
@@ -73,7 +75,8 @@ class Draw(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, allow_inf_nan=False)
     lottery: Literal["dlt", "ssq"] = "dlt"
     algorithm: Literal["daily", "birthday", "elements", "wish", "random",
-                       "moon", "zodiac", "pair", "chaos"] = "daily"
+                       "moon", "zodiac", "pair", "chaos", "stats"] = "daily"
+    strategy: Strategy | None = None
     plan: Plan | None = None
     zodiac: str = Field(default="", max_length=5)
     names: tuple[str, str] = ("", "")
@@ -88,6 +91,8 @@ class Draw(BaseModel):
 
     @model_validator(mode="after")
     def validate_draw(self):
+        if (self.algorithm == "stats") != bool(self.strategy):
+            raise ValueError("数据选号需要配套的策略设置")
         if self.algorithm == "birthday" and (not self.birthday or self.birthday > today()):
             raise ValueError("请填写有效的出生日期，不能晚于今天")
         if self.algorithm == "wish" and not self.wish:
@@ -198,14 +203,23 @@ def overlap(row, previous, rules):
                for z, rule in zip(("front", "back"), rules))
 
 
-def sample_rows(q, info, sizes, count, existing):
+def sample_rows(q, info, sizes, count, existing, sampler=None):
     rules = RULES[q.lottery]
     front = Zone((rules[0][0], sizes[0]), q.front, q.date.day if q.keep_date else None)
     back = Zone((rules[1][0], sizes[1]), q.back, q.date.month if q.keep_date else None)
     total = front.total * back.total
     if total < count:
         raise ValueError(f"当前锁号只能组成 {total} 注，请减少注数或解锁号码")
-    info = calendar_info(q.date)
+    if sampler:
+        pick, budget = sampler.build(front,back)
+        selected = []
+        for _ in range(budget):
+            row = pick()
+            if row and not any(overlap(row, other, rules) for other in existing + selected):
+                selected.append(row)
+                if len(selected)==count:
+                    return selected,total
+        raise ValueError("未找到足够的不重复组合，请放宽和值、比例、分区或锁号限制")
     if q.algorithm == "random":
         rng = secrets.SystemRandom()
     else:
@@ -226,8 +240,9 @@ def sample_rows(q, info, sizes, count, existing):
     raise ValueError("本组无法避开重复注，请减少锁号、复式组数或每组球数")
 
 
-def generate(q: Draw):
+def generate(q: Draw, rows=None):
     rules = RULES[q.lottery]
+    sampler = Sampler(q, rows, rules) if q.strategy else None
     base = (rules[0][1], rules[1][1])
     plan = q.plan or Plan(singles=q.count, multiples=0, sizes=base)
     info = calendar_info(q.date)
@@ -235,11 +250,12 @@ def generate(q: Draw):
     multiples = []
     total = 1
     if plan.multiples:
-        multiples, total = sample_rows(q, info, plan.sizes, plan.multiples, singles)
+        multiples, total = sample_rows(q, info, plan.sizes, plan.multiples, singles, sampler)
     if len(singles) < plan.singles:
-        new, total = sample_rows(q, info, base, plan.singles - len(singles), singles + multiples)
+        new, total = sample_rows(q, info, base, plan.singles - len(singles), singles + multiples, sampler)
         singles.extend(new)
     units = plan.units(rules) if multiples else 0
     bets = len(singles) + len(multiples) * units
     return dict(date=q.date, calendar=info, fortune=fortune(q.date), tickets=singles + multiples,
-                combinations=total, bets=bets, amount=bets * 2, units=units)
+                combinations=total, bets=bets, amount=bets * 2, units=units,
+                sample={"count":len(rows),"issue":rows[0]["issue"]} if rows else None)

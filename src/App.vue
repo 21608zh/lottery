@@ -1,19 +1,44 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, shallowRef } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, ref, shallowRef } from 'vue'
 import { gsap } from 'gsap'
 import { CalendarDays, Check, ChevronDown, ChevronLeft, CircleHelp, Clover, Copy, Heart, LockKeyhole,
-  RefreshCw, Sparkles, Trash2, X, Palette, CalendarHeart, Pin, ImageDown, Download } from 'lucide-vue-next'
-import { games, modes, pad, zones, format, readFavorites, initialPlan, isMulti, signs, themes } from './model'
+  RefreshCw, Sparkles, Trash2, X, Palette, CalendarHeart, Pin, ImageDown, Download, ChartNoAxesCombined } from 'lucide-vue-next'
+import { games, modes, pad, zones, format, initialPlan, isMulti, signs, themes } from './model'
+import { TicketCheck, ChartSpline } from 'lucide-vue-next'
+import { useTracking } from './review'
+import './review.css'
 import type { Game, Mode, Zone, Ticket, Query, Result, Favorite, Plan, Theme } from './model'
 import { makePoster } from './poster'
 import PlanControls from './PlanControls.vue'
 import LuckyCalendar from './LuckyCalendar.vue'
 import FixedEditor from './FixedEditor.vue'
+import { methods, type Setup } from './stats'
+
+const DataCenter=defineAsyncComponent(()=>import('./DataCenter.vue'))
+const CheckCenter=defineAsyncComponent(()=>import('./CheckCenter.vue'))
+const Backtest=defineAsyncComponent(()=>import('./Backtest.vue'))
+const drafts=ref({dlt:'',ssq:''})
+const selected=ref<Favorite>()
+const center=ref('')
+const historyGame=ref<Game>()
+function openData(tab:string,g?:Game){
+  if(center.value && !['手动对奖','对奖中心','策略回测'].includes(center.value))refresh()
+  historyGame.value=g
+  center.value=tab
+  window.scrollTo(0,0)
+}
+function useStrategy(gameKey:Game,setup:Setup){
+  const current=gameKey===query.value.lottery
+  configure({...cleared,...setup,lottery:gameKey,algorithm:'stats',plan:current?plan.value:
+    {...initialPlan(gameKey),singles:plan.value.singles,multiples:plan.value.multiples}})
+}
 
 const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date())
 const query = ref<Query>({ lottery: 'dlt', algorithm: 'daily', plan: initialPlan('dlt'), date: today(),
   round: 1, front: [], back: [], keep_date: false })
 const game = computed(() => games[query.value.lottery])
+const analysisQuery=computed(()=>historyGame.value && historyGame.value!==query.value.lottery
+  ? {...query.value,lottery:historyGame.value,front:[],back:[],strategy:undefined} : query.value)
 const result = shallowRef<Result>()
 const loading = ref(false)
 const error = ref('')
@@ -49,9 +74,16 @@ let toastTimer: ReturnType<typeof setTimeout>
 function toast(text: string) {
   clearTimeout(toastTimer)
   notice.value = text
-  toastTimer = setTimeout(() => notice.value = '', 2200)
+  toastTimer = setTimeout(() => notice.value = '', text.length>18?4500:2200)
 }
-try { saved.value = readFavorites() } catch { toast('无法读取本机收藏，请检查浏览器存储设置') }
+const {read,wins,notice:trackingNotice,refresh,latest}=useTracking(saved,today)
+try { read() } catch { toast('无法读取本机收藏，请检查浏览器存储设置') }
+function review(f?:Favorite,manual=false){
+  modal.value?.close()
+  selected.value=f
+  if(manual && result.value) drafts.value[query.value.lottery]=result.value.tickets.map(format).join('\n')
+  openData(manual?'手动对奖':'对奖中心')
+}
 
 const dateLabel = computed(() => new Intl.DateTimeFormat('zh-CN', {
   year: 'numeric', month: 'long', day: 'numeric', weekday: 'short', timeZone: 'UTC'
@@ -113,10 +145,11 @@ async function draw(advance = false, next?: Query) {
     }
     query.value.round = request.round
     result.value = data
+    if(next?.algorithm==='stats' && center.value) openData('')
     animate()
   } catch (e) {
     const reason = e instanceof Error && e.constructor === Error ? e.message : '暂时无法连接选号服务，请重试'
-    if (prev) {
+    if (prev || center.value) {
       toast(reason)
       if(dateInput.value) dateInput.value.value=query.value.date
     }
@@ -165,6 +198,7 @@ function addMultiple(){
 }
 function calendarDay(date:string) {
   modal.value?.close()
+  if(center.value) openData('')
   configure({date},query.value.keep_date)
 }
 function changeDate() {
@@ -176,7 +210,9 @@ function changeDate() {
   configure({ date: field.value }, query.value.keep_date)
 }
 function selectGame(lottery: Game) {
-  if (query.value.lottery !== lottery) configure({ lottery, plan:{...initialPlan(lottery),singles:plan.value.singles,multiples:plan.value.multiples} }, true)
+  if (query.value.lottery !== lottery) configure({ lottery,
+    ...(query.value.strategy?{algorithm:'daily' as const,strategy:undefined}:{}),
+    plan:{...initialPlan(lottery),singles:plan.value.singles,multiples:plan.value.multiples} }, true)
 }
 async function openPanel(type: typeof panel.value) {
   if(type==='poster' && result.value){
@@ -189,8 +225,9 @@ async function openPanel(type: typeof panel.value) {
   partner.value=q.names?.[1]||''
   nextTick(() => modal.value?.showModal())
 }
-const cleared = { wish:undefined, birthday:undefined, zodiac:undefined, names:undefined, keep_date:false }
+const cleared = { wish:undefined, birthday:undefined, zodiac:undefined, names:undefined, keep_date:false,strategy:undefined }
 function selectMode(algorithm: Mode) {
+  if(algorithm==='stats')return openData('策略实验室')
   if (algorithm === 'birthday' || algorithm === 'wish' || algorithm==='pair' || algorithm==='zodiac') return openPanel(algorithm)
   if (algorithm !== query.value.algorithm) configure({ ...cleared,algorithm })
 }
@@ -215,7 +252,7 @@ function toggleSaved(ticket: Ticket, lottery: Game = query.value.lottery) {
   const idx = matchSaved(lottery, ticket)
   const list = saved.value.slice()
   if (idx >= 0) list.splice(idx, 1)
-  else list.unshift({ lottery, ticket, date: query.value.date })
+    else list.unshift({ lottery, ticket, date: query.value.date, savedOn:today() })
   try {
     localStorage.setItem('seven-v1', JSON.stringify(list))
     saved.value = list
@@ -256,6 +293,18 @@ onMounted(() => draw())
     </div>
   </header>
   <main class="wrap">
+    <div class="sections">
+      <button :aria-pressed="!center" @click="openData('')"><Clover/>幸运选号</button>
+      <button :aria-pressed="!!center && !['手动对奖','对奖中心','策略回测'].includes(center)" @click="openData('冷热分析')"><ChartNoAxesCombined/>数据分析</button>
+      <button aria-label="对奖中心" :aria-pressed="['手动对奖','对奖中心'].includes(center)" @click="review()"><TicketCheck/>对奖中心<b v-if="wins" :title="'最新一期命中 '+wins+' 组收藏'">{{wins}}</b></button>
+      <button :aria-pressed="center==='策略回测'" @click="openData('策略回测')"><ChartSpline/>策略回测</button>
+    </div>
+    <CheckCenter v-if="['对奖中心','手动对奖'].includes(center)" :key="center+(selected?format(selected.ticket):'')"
+      :initial="selected?.lottery || query.lottery" :saved="saved" :selected="selected" :manual="center==='手动对奖'"
+      :drafts="drafts" :latest="latest" @refresh="refresh" @sync="openData('历史开奖',$event)" @home="openData('')"/>
+    <Backtest v-else-if="center==='策略回测'" :initial="query.lottery" @sync="openData('历史开奖',$event)"/>
+    <DataCenter v-else-if="center" :initial="center" :loading="loading" :query="analysisQuery" @close="openData('')" @apply="useStrategy"/>
+    <template v-else>
     <section class="hero">
       <div class="intro">
         <h1>今天也有<span>好彩头</span><i>!</i></h1>
@@ -295,6 +344,9 @@ onMounted(() => draw())
           </div>
           <div v-if="error" class="empty" role="alert">{{ error }}<button @click="draw()">重新尝试</button></div>
           <template v-else-if="result">
+            <button v-if="result.sample && query.strategy" class="elementsInfo" @click="openData('策略实验室')">
+              {{methods[query.strategy.method][0]}} · {{result.sample.count}} 期样本 · 截至 {{result.sample.issue}} 期　编辑策略
+            </button>
             <div v-if="query.algorithm === 'elements'" class="elementsInfo">{{ result.calendar.ganzhi }}日 · 五行{{ result.calendar.elements }} · {{ result.calendar.trigram }}卦</div>
             <div v-if="query.algorithm==='moon'" class="elementsInfo">{{result.calendar.lunar}} · 月相「{{result.calendar.phase}}」</div>
             <div v-if="query.algorithm==='zodiac'" class="elementsInfo">{{query.zodiac}} · {{query.date}}</div>
@@ -330,6 +382,7 @@ onMounted(() => draw())
             <div class="summary">
               <span>{{plan.singles ? plan.singles+' 注单式' : ''}}{{plan.multiples && plan.singles ? ' + ' : ''}}{{plan.multiples ? plan.multiples+' 组复式' : ''}}</span>
               <button v-if="!plan.multiples" :disabled="loading" @click="addMultiple"><Pin/>固定并加复式</button>
+              <button :disabled="loading" @click="review(undefined,true)"><TicketCheck/>用这组对奖</button>
               <strong>共 {{result.bets}} 注　{{result.amount}} 元</strong>
             </div>
             <div class="actions flex">
@@ -360,6 +413,7 @@ onMounted(() => draw())
         </aside>
       </div>
     </div>
+    </template>
     <footer>仅供娱乐，选号方式不会提高中奖概率。请理性购彩，未成年人请勿购彩。</footer>
   </main>
 
@@ -385,7 +439,7 @@ onMounted(() => draw())
         <p>复式至少一个区多选一个球。注数为两区组合数相乘，金额按每注 2 元计算，不含追加或倍投。选择「随缘机选」每次随机抽号，「随机规格」会改变复式球数。</p>
         <p>混合模式中可通过「固定单式」手动录入，或点图钉保留整行。固定的单式不参与锁号。切换彩种或退出混合模式会清除固定行。</p>
         <p v-for="m in modes" :key="m.title"><b>{{m.title}}</b>{{ m.desc }}</p>
-        <p>点击首页日期可选纪念日。除随缘机选外，同一天使用相同设置与组号可以重现结果。每日签文按北京时间更新。</p>
+        <p>点击首页日期可选纪念日。除随缘机选与数据选号外，同一天使用相同设置与组号可以重现结果。每日签文按北京时间更新。</p>
         <p>点击球可锁定或解锁，换组时每注都会保留锁号。切换彩种会清空锁号。收藏仅保存在当前浏览器。</p>
       </section>
       <section v-else-if="panel==='saved'">
@@ -395,6 +449,7 @@ onMounted(() => draw())
           <div v-for="(item,i) in saved" :key="item.lottery+format(item.ticket)" class="savedRow flex items-center">
             <div class="mr-auto"><small>{{ games[item.lottery].title }} · {{isMulti(item.ticket)?'复式':'单式'}} · {{ item.date }}</small>
               <p>{{item.ticket.front.map(pad).join(' ')}} <span> + {{item.ticket.back.map(pad).join(' ')}}</span></p>
+                <button class="reviewLink" :aria-label="'对奖记录'+(i+1)" @click="review(item)">{{trackingNotice(item)}} ›</button>
             </div>
             <button :aria-label="'复制收藏'+(i+1)" @click="copy([item.ticket])"><Copy/></button>
             <button :aria-label="'移除收藏'+(i+1)" @click="toggleSaved(item.ticket,item.lottery)"><Trash2/></button>

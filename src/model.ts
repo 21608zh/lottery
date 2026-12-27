@@ -1,4 +1,5 @@
-import { CakeSlice, Dices, Orbit, Sparkles, Sun, Moon, Stars, HeartHandshake, Waypoints } from 'lucide-vue-next'
+import { CakeSlice, Dices, Orbit, Sparkles, Sun, Moon, Stars, HeartHandshake, Waypoints, ChartNoAxesCombined } from 'lucide-vue-next'
+import type { Strategy } from './stats'
 
 export const games = {
   dlt: { title: '大乐透', names: ['前区', '后区'], size: [5, 2], max: [35, 12] },
@@ -14,6 +15,7 @@ export const modes = {
   pair: { title: '缘分选号', icon: HeartHandshake, desc: '输入两个昵称，交换先后次序会得到相同结果。' },
   chaos: { title: '混沌选号', icon: Waypoints, desc: '用日期和组号选取初值，经过 64 次 Logistic 映射生成种子。' },
   random: { title: '随缘机选', icon: Dices, desc: '使用系统随机源，每次点击都重新抽取。' },
+  stats: { title:'数据选号',icon:ChartNoAxesCombined,desc:'在策略实验室设置历史窗口、统计偏好和指定号码。数据选号每次重新抽取，按历史样本计算，不使用票面日期。' },
 }
 export type Game = keyof typeof games
 export type Mode = keyof typeof modes
@@ -47,6 +49,7 @@ export function units(game:Game, sizes:number[]) {
   return games[game].size.reduce((u,n,i)=>u*choose(sizes[i],n),1)
 }
 export interface Query extends Ticket {
+  strategy?:Strategy
   lottery: Game
   algorithm: Mode
   date: string
@@ -59,6 +62,7 @@ export interface Query extends Ticket {
   zodiac?: string
 }
 export interface Result {
+  sample?:{issue:string,count:number}
   date: string
   tickets: Ticket[]
   combinations: number
@@ -68,7 +72,7 @@ export interface Result {
   calendar: { lunar: string, term: string, elements: string, ganzhi: string, trigram: string, phase: string, moon_day:number }
   fortune: { title: string, text: string, activity: string, color: string, hex: string, number: number }
 }
-export interface Favorite { lottery: Game, date: string, ticket: Ticket }
+export interface Favorite { lottery: Game, date: string, savedOn?:string, ticket: Ticket }
 export const pad = (n: number) => String(n).padStart(2, '0')
 export const format = (ticket: Ticket) => zones.map(z => ticket[z].map(pad).join(' ')).join(' + ')
 

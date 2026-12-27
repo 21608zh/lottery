@@ -1,0 +1,119 @@
+.center {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;padding-top:24px;font-variant-numeric:tabular-nums}
+.center .between,.center .spot,.center .dataStatus span,.center h1,.center h2,.center .saveLine,.center .strategyRow,.center .pagination,.center .dates,.center .manage,.center .legend,.center .legend span,.center .find,.center .featureList,.center .ranges,.center .zoneButtons,.center .tabs {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.center .between,.center .strategyRow {justify-content:space-between}
+.center h1 {font-size:30px;letter-spacing:.03em}
+.center h1 svg {height:31px;width:31px;color:var(--green)}
+.center .asLink {color:var(--green);font-weight:650;font-size:14px}
+.center .pane {padding:24px;min-width:0;border-radius:20px}
+.center .controls {padding:18px 24px}
+.center h2 {font-weight:800;font-size:19px}
+.center h2 svg {color:var(--green)}
+.center h2 small {font-size:13px;color:var(--muted);font-weight:500}
+.center h3 {font-size:15px;font-weight:650}
+.center .games {width:220px}
+.center .games button {height:36px;font-size:15px}
+.center .ranges,.center .zoneButtons {gap:5px}
+.center :is(.ranges,.zoneButtons,.methodGrid,.featureList,.manage,.pagination) button,.center .manage a,.center select,.center input:not([type=range]),.center .saveLine button {background:var(--paper);font-size:14px;min-width:0;min-height:36px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);font-weight:500;color:var(--ink)}
+.center button:hover:enabled:not(.primary),.center .manage a:hover {background:var(--mint);color:var(--green)}
+.center :is(.ranges,.zoneButtons,.methodGrid,.featureList) button[aria-pressed=true] {font-weight:700;background:var(--mint);border-color:color-mix(in srgb,var(--green) 60%,white);color:var(--green)}
+.center .dates {margin-top:12px;justify-content:flex-end;font-size:14px}
+.center .dataStatus {border-top:1px dashed var(--line);margin-top:15px;padding:12px 0 6px;font-size:14px}
+.center .dataStatus span {gap:6px}
+.center .dataStatus svg {width:17px;color:var(--green)}
+.center summary {font-size:13px;cursor:pointer;color:var(--muted);width:fit-content}
+.center .manage {margin-top:12px}
+.center .manage a {display:inline-flex;align-items:center;gap:5px}
+.center .tabs {gap:6px; padding:6px;border-radius:16px;background:var(--paper);border:1px solid var(--line)}
+.center .tabs button {flex:1;white-space:nowrap;font-size:15px;font-weight:650;border-radius:11px;min-height:42px;padding:0 12px}
+.center .tabs button[aria-pressed=true] {background:var(--green);color:white}
+.center .fine {font-size:13px;color:var(--muted);margin-top:10px;line-height:1.8}
+.center .subbar .fine {margin:0}
+.center .caveat {text-align:center}
+.center .legend {font-size:13px;color:var(--muted)}
+.center .legend span {gap:5px}
+.center .legend span::before {content:"";width:10px;height:10px;background:var(--c);border-radius:50%}
+.center .mapGrid,.center .pickGrid {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;margin-top:18px}
+.center .mapGrid button {border-radius:12px;flex-direction:column;gap:1px;padding:8px 0;border:1px solid transparent;background:color-mix(in srgb,var(--c) 16%,white);color:color-mix(in srgb,var(--c) 55%,#1b2030)}
+.center .mapGrid button[aria-pressed=true] {outline:2px solid var(--c);outline-offset:1px}
+.center .mapGrid b {font:700 22px/1.25 Arial,sans-serif}
+.center .mapGrid small {font-size:12px}
+.center .spot {margin-top:20px;padding:12px 15px;border-radius:12px;background:var(--mint);color:var(--green);font-size:14px}
+.center .spot span {margin-right:auto;color:var(--ink)}
+.center .spot button {min-height:34px;font-weight:650}
+.center .spot button:last-child {background:var(--green);color:white;border-radius:9px;padding:0 12px}
+.vchart {height:278px;width:100%;margin:10px auto}
+.vchart.matrix {height:clamp(355px,60vw,650px);max-width:760px}
+.center .scrollTable {max-height:500px;overflow:auto;margin-top:14px;border-radius:12px}
+.center table {width:100%;white-space:nowrap;text-align:center;font-size:14px}
+.center th,.center td {padding:11px 9px;border-bottom:1px solid var(--line)}
+.center th {position:sticky;top:0;background:var(--mint);z-index:1;font-weight:650}
+.center td:first-child,.center th:first-child {position:sticky;left:0;background:var(--paper)}
+.center th:first-child {z-index:2;background:var(--mint)}
+.center .highlight,.center tr:hover {background:color-mix(in srgb,var(--mint) 65%,white)}
+.center .danger,.center [role=alert] {color:#bd372f}
+.center .blue {color:#235fa7}
+.center .featureList {gap:6px;margin:12px 0}
+.center .featureList span {font-size:14px;padding:7px 10px;background:var(--mint);border-radius:7px}
+.center .pagination {justify-content:center;margin-top:14px;font-size:13px}
+.center .labGrid {display:grid;align-items:start;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px}
+.center .methodGrid,.center .filterGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.center .methodGrid button {min-height:44px}
+.center .explain {font-size:14px;background:var(--mint);padding:14px;border-radius:12px;line-height:1.7;margin:14px 0}
+.center .sectionSpace {padding-top:17px;border-top:1px dashed var(--line);margin-top:18px}
+.center form input {margin:0}
+.center .saveLine {margin-top:10px}
+.center .saveLine input {flex:1}
+.center .saveLine button {background:var(--mint);color:var(--green)}
+.center .strategyRow {padding:9px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.center .strategyRow button:first-child {max-width:84%;overflow-wrap:anywhere;text-align:left}
+.center .filterGrid {grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.center .filterGrid label,.center .weights label {font-size:14px;display:grid;gap:6px}
+.center .weights label {grid-template-columns:36px 1fr 30px;align-items:center;margin:14px 0}
+.center .weights input {padding:0;accent-color:var(--green)}
+.center .pickGroup {margin:14px 0}
+.center .pickGrid {grid-template-columns:repeat(10,minmax(0,1fr));margin:9px 0;gap:6px}
+.center .pickGrid button {border:1px solid var(--line);border-radius:10px;height:36px;font-weight:600;font-size:14px;position:relative}
+.center .pickGrid .yes {background:var(--green);color:white}
+.center .pickGrid svg {position:absolute;width:11px;height:11px;top:1px;right:1px}
+.center .pickGrid .no {background:#ffebe7;color:#c63c32;text-decoration:line-through}
+.center .primary {margin-top:12px}
+@media(max-width:920px){
+  .center .controls>.between:first-child {justify-content:center}
+  .center .mapGrid {grid-template-columns:repeat(9,1fr)}
+  .center .labGrid {grid-template-columns:1fr}
+  .center .methodGrid {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .center .tabs button {padding:0 7px;font-size:14px}
+}
+@media(max-width:650px){
+  .center {padding-top:16px;gap:11px}
+  .center .pane {padding:14px}
+  .center h1 {font-size:23px}
+  .center h1 svg {width:24px}
+  .center h2 {font-size:17px}
+  .center .games {width:100%}
+  .center .ranges {width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+  .center .ranges button,.center .methodGrid button {font-size:13px;padding:4px}
+  .center .tabs {gap:4px}
+  .center .tabs button {flex-basis:22%;font-size:13px;padding:0 3px;min-height:37px}
+  .center .dates {justify-content:start}
+  .center .dates input:not([type=range]) {width:44%;padding:4px;font-size:12px}
+  .center .mapGrid {grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:12px}
+  .center .mapGrid button {padding:6px 0}
+  .center .mapGrid b {font-size:17px}
+  .center .mapGrid small {font-size:11px}
+  .center .spot {padding:9px;gap:6px;margin-top:12px;font-size:13px}
+  .center .spot span {flex-basis:100%;font-size:12px}
+  .center .spot button {flex:1}
+  .center .methodGrid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .center .pickGrid {grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .center .filterGrid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .center .fine,.center .dataStatus,.center .legend {font-size:12px}
+  .center .legend {gap:6px}
+  .center .vchart:not(.matrix) {height:220px}
+  .center .featureList button,.center .featureList span {font-size:12px;padding:5px 8px}
+  .center table {font-size:12px}
+  .center th,.center td {padding:9px 7px}
+  .center .scrollTable {max-height:420px}
+  .center .saveLine button {font-size:13px;padding:5px}
+  .center .subbar {gap:4px}
+}

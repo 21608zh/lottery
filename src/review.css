@@ -1,0 +1,82 @@
+.sections {display:flex; margin:18px auto 0; align-items:center; justify-content:center; gap:4px; background:#fffefaad; border:1px solid #ece6d6; width:fit-content; max-width:100%; border-radius:18px; padding:4px}
+.sections button {font-weight:650; font-size:15px; padding:10px 24px; border-radius:14px; white-space:nowrap}
+.sections button:hover,.review .rline button:hover:not(.primary) {background:var(--mint); color:var(--green)}
+.sections button[aria-pressed=true],.review .rline button[aria-pressed=true] {background:var(--green); color:white}
+.sections b {background:#ffcf39; border-radius:12px; font-size:12px; padding:0 6px; color:#183b32}
+.savedRow button.reviewLink {width:auto; height:auto; text-align:left; justify-content:flex-start; color:var(--green); margin-top:5px; padding:4px 6px; font-size:12px; background:var(--mint)}
+.review {font-size:14px; margin:26px auto 0; font-variant-numeric:tabular-nums}
+.rhead,.rhead h2,.rline,.rfields,.rsummary,.hitBalls {display:flex; align-items:center; flex-wrap:wrap; gap:10px}
+.rhead {margin:0 6px 18px; gap:18px}
+.rhead h2 {font-size:26px; font-weight:850}
+.rhead h2 svg.lucide {width:28px;height:28px;color:var(--green)}
+.rhead .games {width:214px; background:#eeeada}
+.rhead .games button {height:38px;font-size:15px}
+.rhead .rtext {margin-left:auto; color:var(--green); font-weight:650}
+.rbox {min-width:0; padding:clamp(16px,2.6vw,28px); margin-bottom:16px}
+.rbox h3 {font-size:18px; font-weight:750; overflow-wrap:anywhere}
+.rbox p,.rbox small {font-size:13px; line-height:1.7; color:var(--muted); display:block}
+.rbox p {margin:10px 0}
+.rbox p[role=alert] {color:#b03a28;background:#fff0e9;padding:10px 14px;border-radius:10px}
+.rline,.rfields {margin:16px 0}
+.rline:first-child {margin-top:0}
+.rline:last-child,.rbox p:last-child {margin-bottom:0}
+.rline.spread {justify-content:space-between}
+.rbox button:not(td button) {border:1px solid var(--line); min-height:39px; padding:7px 14px; font-weight:650; border-radius:12px; font-size:14px}
+.rbox button.primary {height:42px;padding:0 22px}
+.rbox label {display:block; font-size:13px; font-weight:600; overflow-wrap:anywhere}
+.rbox input:not([type=checkbox]),.rbox textarea,.rbox select {background:white; display:block; font-size:14px; font-weight:500; max-width:100%; width:100%; padding:9px 11px; border-radius:10px; border:1px solid #dadfd5; margin-top:6px; color:var(--ink); height:42px}
+.rbox textarea {height:auto; line-height:1.9;font-family:Consolas,monospace; font-size:16px}
+.rbox .rline select {width:auto; margin:0}
+.rbox input[type=checkbox] {accent-color:var(--green);vertical-align:middle;width:16px;height:16px}
+.rfields {align-items:flex-end; margin-bottom:0}
+.review .rfields input,.review .rfields select {margin-bottom:0}
+.review .rline input[type=checkbox] {margin:0}
+.summary button:not(:last-of-type) {margin-right:4px}
+.rfields label {flex:1 1 110px; min-width:0}
+.rfields label:first-child {flex:1.4 1 195px}
+.rsummary {background:var(--mint);justify-content:space-between; padding:16px 20px;border-radius:14px;gap:10px}
+.rsummary strong {margin-left:5px;letter-spacing:1px}
+.rsummary b {color:var(--green);font-size:21px}
+.hitLine {display:grid; grid-template-columns: 155px minmax(0,1.65fr) minmax(0,1fr); gap:14px; align-items:center; padding:15px 0; border-top:1px dashed #d9dcd2}
+.hitBalls {gap:5px; margin-bottom:3px}
+.hitBalls i {display:grid; place-items:center; width:30px; height:30px; background:#f1f1e9; color:#657269; font:700 14px Arial; border-radius:50%}
+.hitBalls i.front {background:#e65142;color:white}
+.hitBalls i.back {background:#3374c9;color:white}
+.review .won {color:var(--green);font-weight:650}
+.rtable {overflow:auto}
+.rtable table {width:100%; text-align:left; font-size:14px;white-space:nowrap}
+.rtable th,.rtable td {padding:12px 10px;border-bottom:1px solid var(--line)}
+.rtable th {font-size:13px;color:var(--muted);font-weight:600}
+.rtable tbody tr:has(button) {cursor:pointer}
+.rtable tbody tr.chosen {background:var(--mint);color:var(--green);font-weight:700}
+.rtable tr:has(button):hover {background:#faf5e3}
+.rplots {display:grid;grid-template-columns:1.15fr 1fr;gap:16px}
+.review .vchart {height:240px; width:100%}
+@media(max-width:760px){
+  .rtable::after {content:'左右滑动查看完整表格';display:block;color:var(--muted);font-size:12px;margin-top:8px;position:sticky;left:0;width:fit-content}
+  .rplots {grid-template-columns:1fr;gap:0}
+  .hitLine {grid-template-columns:1fr;gap:7px}
+  .hitLine>div:first-child,.hitLine>div:last-child {display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+  .sections {width:100%;margin-top:10px; gap:0}
+  .sections button {flex:1; font-size:13px; padding:9px 0;gap:4px}
+  .rhead {gap:10px; margin:0 0 12px}
+  .rhead h2 {font-size:21px}
+  .rhead .games {width:155px}
+  .rhead .games button {font-size:14px}
+  .rhead .rtext {font-size:12px}
+  .rbox button:not(td button) {padding:7px 10px;font-size:13px}
+  .rline {gap:7px}
+  .review {margin-top:18px}
+  .rsummary {padding:12px}
+  .rsummary strong {display:block;margin:0}
+  .rbox input:not([type=checkbox]),.rbox select {padding:8px}
+}
+@media(max-width:485px){
+  .sections svg.lucide {display:none}
+  .sections button {font-size:12px;gap:2px}
+  .sections b {font-size:10px;padding:0 3px}
+  .rfields label:first-child {flex-basis:100%}
+  .rbox .primary {flex:auto}
+  .rhead {justify-content:space-between}
+  .hitBalls i {width:26px;height:26px;font-size:13px}
+}
